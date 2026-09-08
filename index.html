@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ru" class="h-full select-none overflow-hidden">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Portfolio Web OS</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/ui-components.css">
+</head>
+
+<body id="os-body" class="bg-wallpaper text-slate-800 relative w-screen h-screen overflow-hidden has-custom-cursor"
+    data-theme="xp">
+
+    <div id="custom-cursor" class="cursor-xp cursor-hotspot-topleft"></div>
+    <div id="snap-preview"></div>
+    <div id="selection-box"></div>
+
+    <div id="desktop-context-menu"
+        class="fixed bg-white border border-slate-300 shadow-xl rounded py-1 w-48 z-[9999] hidden text-sm text-slate-700">
+        <div class="px-3 py-1 text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 mb-1">
+            Вид</div>
+        <button onclick="setDesktopIconSize('large')"
+            class="w-full text-left px-4 py-1.5 hover:bg-blue-500 hover:text-white transition flex items-center space-x-2"><i
+                class="fa-solid fa-border-all text-xs opacity-70"></i><span>Крупные значки</span></button>
+        <button onclick="setDesktopIconSize('medium')"
+            class="w-full text-left px-4 py-1.5 hover:bg-blue-500 hover:text-white transition flex items-center space-x-2"><i
+                class="fa-solid fa-table-cells text-xs opacity-70"></i><span>Средние значки</span></button>
+        <button onclick="setDesktopIconSize('small')"
+            class="w-full text-left px-4 py-1.5 hover:bg-blue-500 hover:text-white transition flex items-center space-x-2"><i
+                class="fa-solid fa-table-cells-large text-xs opacity-70"></i><span>Мелкие значки</span></button>
+    </div>
+
+    <div id="taskbar-context-menu"
+        class="fixed bg-white border border-slate-300 shadow-xl rounded py-1 w-44 z-[9999] hidden text-sm text-slate-700">
+        <button onclick="taskbarCtxAction('restore')"
+            class="w-full text-left px-4 py-1.5 hover:bg-blue-500 hover:text-white transition flex items-center space-x-2">
+            <i class="fa-solid fa-window-restore text-xs opacity-70 w-4"></i><span id="tb-ctx-restore">Развернуть</span>
+        </button>
+        <button onclick="taskbarCtxAction('minimize')"
+            class="w-full text-left px-4 py-1.5 hover:bg-blue-500 hover:text-white transition flex items-center space-x-2">
+            <i class="fa-solid fa-window-minimize text-xs opacity-70 w-4"></i><span id="tb-ctx-minimize">Свернуть</span>
+        </button>
+        <button onclick="taskbarCtxAction('maximize')"
+            class="w-full text-left px-4 py-1.5 hover:bg-blue-500 hover:text-white transition flex items-center space-x-2">
+            <i class="fa-solid fa-window-maximize text-xs opacity-70 w-4"></i><span id="tb-ctx-maximize">На весь
+                экран</span>
+        </button>
+        <div class="border-t border-slate-200 my-1"></div>
+        <button onclick="taskbarCtxAction('close')"
+            class="w-full text-left px-4 py-1.5 hover:bg-rose-500 hover:text-white transition flex items-center space-x-2 text-rose-600">
+            <i class="fa-solid fa-xmark text-xs opacity-70 w-4"></i><span id="tb-ctx-close">Закрыть</span>
+        </button>
+    </div>
+
+    <div id="login-screen" class="fixed inset-0 z-[10000] flex flex-col text-white transition-all duration-500">
+        <div id="login-bg"
+            class="absolute -inset-20 bg-wallpaper blur-2xl brightness-[0.6] scale-110 transition-transform duration-100 ease-out">
+        </div>
+        <div id="login-scrim"
+            class="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/50 transition-all duration-500">
+        </div>
+        <canvas id="login-particles" class="absolute inset-0 z-[1] pointer-events-none"></canvas>
+
+        <div class="relative z-10 h-14 flex items-center justify-between px-6 sm:px-8 login-anim-header">
+            <div class="flex items-center gap-2">
+                <img src="assets/logo.png" alt="Portfolio Web OS" class="w-6 h-6 rounded-md shadow">
+                <span class="text-sm font-semibold tracking-wide text-white/90">Portfolio Web OS</span>
+            </div>
+            <div class="text-[11px] text-white/60 hidden sm:block font-mono" id="login-subtitle-wrap">
+                <span id="login-subtitle"></span><span class="login-cursor">_</span>
+            </div>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 gap-8">
+
+            <div class="relative text-center login-anim-left">
+                <div class="text-6xl sm:text-7xl font-semibold tracking-tight drop-shadow-lg" id="login-clock">00:00
+                </div>
+                <div class="text-sm sm:text-base text-white/70 mt-1 font-medium" id="login-date">01/01/2026</div>
+                <p class="text-sm font-light text-white/70 mt-3" id="login-prompt">Чтобы начать, нажмите на кнопку входа
+                </p>
+            </div>
+
+            <div id="login-card"
+                class="relative flex items-center gap-4 p-5 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 shadow-2xl hover:bg-white/[0.14] transition-all duration-300 w-full max-w-md login-anim-card">
+                <div class="relative shrink-0">
+                    <div id="login-avatar-glow" class="absolute inset-0 rounded-xl"></div>
+                    <div
+                        class="relative w-16 h-16 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] p-1 shadow-lg flex items-center justify-center text-white">
+                        <span class="w-8 h-8 inline-flex text-white/90"><svg xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 48 48" fill="currentColor" class="w-full h-full">
+                                <path stroke="currentColor" stroke-linejoin="round" stroke-width="4"
+                                    d="M5.004 42.231a.78.78 0 0 0 .791.769h36.407a.78.78 0 0 0 .792-.769v-.918c.018-.277.055-1.657-.855-3.184c-.574-.963-1.407-1.794-2.476-2.472c-1.293-.82-2.938-1.413-4.928-1.77a29 29 0 0 1-3.002-.584c-2.632-.672-2.862-1.267-2.864-1.273a.8.8 0 0 0-.066-.169c-.022-.11-.075-.528.027-1.647c.258-2.843 1.783-4.523 3.008-5.873c.386-.425.751-.828 1.032-1.222c1.213-1.7 1.325-3.635 1.33-3.755a2 2 0 0 0-.087-.628c-.12-.37-.343-.6-.507-.77a3 3 0 0 1-.113-.12c-.012-.014-.044-.052-.015-.243a19 19 0 0 0 .203-1.857c.056-1.002.099-2.5-.16-3.959a6 6 0 0 0-.172-.825q-.408-1.507-1.32-2.57c-.105-.115-2.653-2.8-10.05-3.35c-1.023-.076-2.034-.035-3.03.016a4.4 4.4 0 0 0-.875.108c-.764.197-.968.681-1.021.952c-.089.45.067.798.17 1.03c.015.033.034.074.001.182c-.171.266-.442.506-.717.733c-.08.067-1.934 1.667-2.036 3.756c-.275 1.589-.255 4.064.07 5.775c.02.095.047.235.002.33c-.35.313-.746.668-.745 1.478c.004.082.117 2.016 1.33 3.717c.28.394.645.796 1.03 1.221l.002.001c1.225 1.35 2.75 3.03 3.008 5.872c.101 1.12.048 1.537.027 1.648a.8.8 0 0 0-.067.169c-.001.006-.23.599-2.85 1.27c-1.512.387-3 .585-3.045.59c-1.934.327-3.569.906-4.86 1.721c-1.065.673-1.9 1.507-2.48 2.477c-.928 1.55-.903 2.962-.89 3.22z" />
+                            </svg></span>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-center gap-1.5 min-w-0">
+                    <div>
+                        <h2 class="text-lg font-bold text-white drop-shadow truncate" id="user-name">Ямбулатов Никита
+                        </h2>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider truncate"
+                            style="color: var(--accent-2);" id="user-role">Fullstack Web Developer</p>
+                    </div>
+
+                    <div class="flex flex-col gap-1 mt-1">
+                        <div class="flex items-center gap-2">
+                            <input type="password" id="login-pass" placeholder="Пароль..." readonly
+                                class="w-full px-3 py-1.5 rounded-lg bg-white/95 text-slate-900 text-sm focus:outline-none border border-white/40 shadow-inner placeholder-slate-400 font-mono tracking-widest">
+
+                            <button type="button" onclick="triggerAutoLogin()" title="Войти в систему"
+                                class="login-enter-btn w-9 h-8 shrink-0 rounded-lg text-white flex items-center justify-center shadow-md transition hover:brightness-110 active:scale-95"
+                                style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);">
+                                <span class="w-4 h-4 inline-flex"><svg xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24" fill="currentColor" class="w-full h-full">
+                                        <path
+                                            d="M7,6A1,1,0,0,0,7,4H5A1,1,0,0,0,4,5V19a1,1,0,0,0,1,1H7a1,1,0,0,0,0-2H6V6Z" />
+                                        <path
+                                            d="M20.82,11.42,18,7.42a1,1,0,0,0-1.39-.24,1,1,0,0,0-.24,1.4L18.09,11,18,11H10a1,1,0,0,0,0,2h8l-1.8,2.4a1,1,0,0,0,.2,1.4,1,1,0,0,0,.6.2,1,1,0,0,0,.8-.4l3-4A1,1,0,0,0,20.82,11.42Z" />
+                                    </svg></span>
+                            </button>
+                        </div>
+                        <span class="text-[11px] text-white/60 mt-1" id="login-tip">
+                            Нажмите кнопку для авто-входа
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="relative z-10 h-11 flex items-center justify-between px-6 sm:px-8 text-[11px] text-white/60 login-anim-footer">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-sm" style="color: var(--accent-2);"></i>
+                <span id="login-status">Система готова к работе</span>
+            </div>
+            <div>
+                © 2026 Portfolio Web OS • Developer Edition
+            </div>
+        </div>
+
+        <div id="login-loading" class="z-[10002]">
+            <div class="login-spinner mb-4"></div>
+            <div class="font-semibold text-sm tracking-wide" style="color: var(--accent-warm);" id="login-loading-text">
+                Вход в систему...</div>
+            <div class="text-white/70 text-xs mt-2" id="login-loading-sub">Инициализация рабочего стола</div>
+        </div>
+    </div>
+
+    <div id="desktop"
+        class="w-full h-[calc(100vh-40px)] relative p-3 flex flex-col flex-wrap gap-2 content-start justify-items-start z-10 overflow-hidden desktop-icons-medium">
+
+        <div data-window="window-projects"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-amber-500/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-folder text-amber-200 group-hover:hidden"></i>
+                <i class="fa-solid fa-folder-open text-amber-200 hidden group-hover:inline"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5" id="icon-projects">Мои
+                Работы</span>
+        </div>
+
+        <div data-window="window-about"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-emerald-600/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-file-lines text-emerald-200"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5" id="icon-about">О
+                себе</span>
+        </div>
+
+        <div data-window="window-settings"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-indigo-600/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-sliders text-indigo-200"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-settings">Настройки</span>
+        </div>
+
+        <div data-window="window-terminal"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-slate-900/90 backdrop-blur-md flex items-center justify-center text-emerald-400 text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-terminal"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-terminal">Терминал</span>
+        </div>
+
+        <div data-window="window-contact"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-blue-600/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-envelope text-blue-200"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-contact">Контакты</span>
+        </div>
+
+        <div data-window="window-browser" data-browser-home="1"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-sky-500/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-globe text-sky-100"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-browser">Браузер</span>
+        </div>
+
+        <div data-window="window-tetris"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-fuchsia-600/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-cubes text-fuchsia-100"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-tetris">Тетрис</span>
+        </div>
+
+        <div data-window="window-mines"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-rose-600/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-bomb text-rose-100"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-mines">Сапёр</span>
+        </div>
+
+        <div data-window="window-snake"
+            class="desktop-icon group w-20 p-2 rounded flex flex-col items-center text-center cursor-pointer hover:bg-white/20 active:bg-white/30 transition border border-transparent hover:border-white/30 shrink-0">
+            <div
+                class="w-11 h-11 rounded-xl bg-lime-600/90 backdrop-blur-md flex items-center justify-center text-white text-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-worm text-lime-100"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-white xp-icon-text leading-tight mt-1.5"
+                id="icon-snake">Змейка</span>
+        </div>
+    </div>
+
+    <div id="window-projects"
+        class="os-window absolute top-8 left-10 w-[720px] h-[480px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-projects')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-projects')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-folder-open text-amber-300"></i>
+                <span id="title-projects">Мои Работы — Проводник</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-projects')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-projects')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-projects')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+
+        <div class="px-3 py-1.5 border-b border-slate-300/40 flex items-center justify-between text-xs window-body">
+            <div
+                class="flex items-center space-x-2 bg-white/80 px-2 py-0.5 rounded border border-slate-300/60 w-full max-w-md">
+                <i class="fa-solid fa-hard-drive text-blue-500"></i>
+                <span class="font-mono text-[11px] text-slate-700">C:\Users\Nikita\Projects</span>
+            </div>
+            <div class="text-[11px] font-medium text-emerald-600 flex items-center space-x-1 shrink-0 ml-2">
+                <i class="fa-solid fa-folder"></i>
+                <span id="proj-count">1 проект</span>
+            </div>
+        </div>
+
+        <div
+            class="px-2 py-1 border-b border-slate-300/50 text-[11px] font-semibold text-slate-600 window-body flex items-center select-none">
+            <div class="w-8 shrink-0"></div>
+            <div class="flex-1 min-w-0">Имя</div>
+            <div class="w-24 shrink-0 hidden sm:block">Тип</div>
+            <div class="w-28 shrink-0 hidden md:block">Стек</div>
+            <div class="w-8 shrink-0"></div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto window-body text-xs" id="projects-list">
+        </div>
+
+        <div
+            class="px-3 py-1 border-t border-slate-300/40 text-[10px] text-slate-500 window-body flex items-center justify-between">
+            <span id="proj-status">Двойной щелчок — открыть в браузере</span>
+            <span id="proj-total">1 объект</span>
+        </div>
+    </div>
+
+    <div id="window-about"
+        class="os-window absolute top-14 left-24 w-[560px] h-[440px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-about')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-about')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-file-lines text-emerald-300"></i>
+                <span id="title-about">О себе — Блокнот</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-about')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-about')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-about')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+
+        <div class="p-6 text-xs space-y-4 font-sans leading-relaxed flex-1 overflow-y-auto window-body">
+            <div class="flex items-center justify-between border-b border-slate-300/40 pb-3">
+                <h2 class="text-lg font-bold flex items-center space-x-2" id="about-greeting">
+                    👋 Привет! Я Ямбулатов Никита
+                </h2>
+                <span
+                    class="text-[10px] font-mono font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-300">Open
+                    for Work</span>
+            </div>
+
+            <p class="text-slate-600 leading-relaxed" id="about-text">
+                Fullstack веб-разработчик, создающий современные интерактивные веб-приложения с упором на высокую
+                производительность, чистую архитектуру и продуманный UX.
+            </p>
+
+            <div class="p-4 rounded-xl border text-xs font-mono space-y-1.5 window-card">
+                <div class="font-bold text-amber-600" id="about-summary-title">// Краткая сводка:</div>
+                <div id="about-experience">• Опыт: 2+ года в Web-разработке</div>
+                <div id="about-stack">• Основной стек: React, Node.js, JavaScript, Tailwind CSS</div>
+                <div id="about-backend">• Backend & БД: Express, REST API, MongoDB/PostgreSQL</div>
+                <div id="about-tools">• Инструменты: Git, Docker, Vite, Linux/Bash</div>
+                <div id="about-location">• Локация: Санкт-Петербург / Удаленно</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="window-settings"
+        class="os-window absolute top-20 left-40 w-[580px] h-[480px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-settings')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-settings')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-sliders text-indigo-300"></i>
+                <span id="title-settings">Панель управления — Настройки</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-settings')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-settings')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-settings')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+
+        <div class="p-5 flex-1 overflow-y-auto window-body space-y-5">
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-2">
+                    <i class="fa-solid fa-image text-blue-500"></i>
+                    <span id="settings-wallpaper-title">Обои рабочего стола</span>
+                </h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <button data-setting="wallpaper" data-value="summer_tree" onclick="changeWallpaper('summer_tree')"
+                        class="setting-wallpaper-btn h-20 rounded-lg border border-slate-300 relative overflow-hidden group shadow-sm"
+                        style="background-image: url('assets/wallpapers/summer_tree.jpg'); background-size: cover; background-position: center;">
+                        <span
+                            class="absolute inset-0 bg-black/40 group-hover:bg-black/20 flex items-center justify-center text-xs text-white font-medium transition">Summer
+                            Tree</span>
+                    </button>
+                    <button data-setting="wallpaper" data-value="city" onclick="changeWallpaper('city')"
+                        class="setting-wallpaper-btn h-20 rounded-lg border border-slate-300 relative overflow-hidden group shadow-sm"
+                        style="background-image: url('assets/wallpapers/cyber_city.jpg'); background-size: cover; background-position: center;">
+                        <span
+                            class="absolute inset-0 bg-black/40 group-hover:bg-black/20 flex items-center justify-center text-xs text-white font-medium transition">Cyber
+                            City</span>
+                    </button>
+                    <button data-setting="wallpaper" data-value="minimal" onclick="changeWallpaper('minimal')"
+                        class="setting-wallpaper-btn h-20 rounded-lg border border-slate-300 relative overflow-hidden group shadow-sm"
+                        style="background-image: url('assets/wallpapers/minimal_dark.jpg'); background-size: cover; background-position: center;">
+                        <span
+                            class="absolute inset-0 bg-black/40 group-hover:bg-black/20 flex items-center justify-center text-xs text-white font-medium transition">Minimal
+                            Dark</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-slate-300/40">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-pointer text-amber-500"></i>
+                    <span id="settings-cursor-title">Настройки курсора</span>
+                </h3>
+                <div class="space-y-3 p-3 rounded-xl border window-card text-xs">
+                    <div>
+                        <span class="font-semibold block mb-1.5" id="settings-cursor-presets">Пресеты курсора:</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button data-setting="cursorPreset" data-value="xp" onclick="setCursorPreset('xp')"
+                                class="setting-cursor-btn p-2 rounded border window-card hover:border-blue-400 flex items-center justify-center gap-1.5 font-medium relative">
+                                <span id="cursor-swatch-xp" class="cursor-xp cursor-preset-swatch"></span> Arrow
+                            </button>
+                            <button data-setting="cursorPreset" data-value="neon" onclick="setCursorPreset('neon')"
+                                class="setting-cursor-btn p-2 rounded border window-card hover:border-blue-400 flex items-center justify-center gap-1.5 font-medium relative">
+                                <span id="cursor-swatch-neon" class="cursor-neon cursor-preset-swatch"></span> Neon Glow
+                            </button>
+                            <button data-setting="cursorPreset" data-value="pixel" onclick="setCursorPreset('pixel')"
+                                class="setting-cursor-btn p-2 rounded border window-card hover:border-blue-400 flex items-center justify-center gap-1.5 font-medium relative">
+                                <span id="cursor-swatch-pixel" class="cursor-pixel cursor-preset-swatch"></span> 8-Bit
+                                Pixel
+                            </button>
+                            <button data-setting="cursorPreset" data-value="ring" onclick="setCursorPreset('ring')"
+                                class="setting-cursor-btn p-2 rounded border window-card hover:border-blue-400 flex items-center justify-center gap-1.5 font-medium relative">
+                                <span id="cursor-swatch-ring" class="cursor-ring cursor-preset-swatch"></span> Ring
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/40">
+                        <span class="font-semibold" id="settings-cursor-color">Цветовой акцент курсора:</span>
+                        <div class="flex gap-2">
+                            <button data-setting="cursorColor" data-value="#00f0ff" onclick="setCursorColor('#00f0ff')"
+                                class="setting-color-btn w-5 h-5 rounded-full bg-cyan-400 border border-white shadow"></button>
+                            <button data-setting="cursorColor" data-value="#ff0055" onclick="setCursorColor('#ff0055')"
+                                class="setting-color-btn w-5 h-5 rounded-full bg-rose-500 border border-white shadow"></button>
+                            <button data-setting="cursorColor" data-value="#ffaa00" onclick="setCursorColor('#ffaa00')"
+                                class="setting-color-btn w-5 h-5 rounded-full bg-amber-400 border border-white shadow"></button>
+                            <button data-setting="cursorColor" data-value="#10b981" onclick="setCursorColor('#10b981')"
+                                class="setting-color-btn w-5 h-5 rounded-full bg-emerald-500 border border-white shadow"></button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200/40 flex justify-between items-center">
+                        <span id="settings-sys-cursor">Использовать системный курсор:</span>
+                        <button data-setting="systemCursor" onclick="toggleSystemCursor()" id="btn-toggle-cursor"
+                            class="setting-toggle-btn px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded text-slate-800 font-medium">
+                            Переключить
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-slate-300/40">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-2">
+                    <i class="fa-solid fa-palette text-indigo-500"></i>
+                    <span id="settings-theme-title">Визуальная тема OS</span>
+                </h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <button data-setting="theme" data-value="xp" onclick="setTheme('xp')"
+                        class="setting-theme-btn p-3 rounded-xl border window-card text-left hover:border-teal-400 transition relative">
+                        <div class="font-bold text-xs" style="color: var(--accent);">Light Modern</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="theme-xp-sub">Светлая тема</div>
+                    </button>
+                    <button data-setting="theme" data-value="dark" onclick="setTheme('dark')"
+                        class="setting-theme-btn p-3 rounded-xl border window-card text-left hover:border-emerald-400 transition relative">
+                        <div class="font-bold text-xs text-emerald-400">Dark Modern</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="theme-dark-sub">Тёмная тема</div>
+                    </button>
+                    <button data-setting="theme" data-value="minimal" onclick="setTheme('minimal')"
+                        class="setting-theme-btn p-3 rounded-xl border window-card text-left hover:border-zinc-400 transition relative">
+                        <div class="font-bold text-xs text-zinc-400">Minimal Dark</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="theme-min-sub">Строгий минимализм</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="window-terminal"
+        class="os-window absolute top-24 left-52 w-[600px] h-[380px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-terminal')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none !bg-slate-900"
+            ondblclick="toggleMaximizeWindow('window-terminal')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-terminal text-emerald-400"></i>
+                <span id="title-terminal">Терминал — bash</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-terminal')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-terminal')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-terminal')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+
+        <div class="p-4 flex-1 bg-slate-950 text-emerald-400 font-mono text-xs overflow-y-auto space-y-2"
+            id="terminal-body" onclick="document.getElementById('term-input').focus()">
+            <div class="text-slate-500" id="term-welcome">// Portfolio Web OS Shell v2.6. Введите 'help' для списка
+                команд.</div>
+            <div id="terminal-output"></div>
+            <div class="flex items-center space-x-2">
+                <span class="text-blue-400 font-bold">nikita@web-os:~$</span>
+                <input type="text" id="term-input"
+                    class="bg-transparent border-none text-emerald-300 focus:outline-none flex-1 font-mono text-xs"
+                    autofocus>
+            </div>
+        </div>
+    </div>
+
+    <div id="window-contact"
+        class="os-window absolute top-28 left-64 w-[480px] h-[380px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-contact')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-contact')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-envelope text-blue-300"></i>
+                <span id="title-contact">Связаться со мной</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-contact')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-contact')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-contact')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+
+        <div class="p-6 flex-1 overflow-y-auto window-body space-y-4">
+            <h3 class="text-sm font-bold" id="contact-heading">Контакты для связи</h3>
+            <p class="text-xs text-slate-500" id="contact-sub">Вы можете написать мне напрямую или перейти в соцсети:
+            </p>
+
+            <div class="space-y-2.5">
+                <a href="https://t.me/AB777CD" target="_blank"
+                    class="p-3 rounded-xl border window-card flex items-center space-x-3 hover:border-blue-400 transition">
+                    <i class="fa-brands fa-telegram text-blue-400 text-xl"></i>
+                    <div>
+                        <div class="font-bold text-xs">Telegram</div>
+                        <div class="text-[10px] text-slate-400">@AB777CD</div>
+                    </div>
+                </a>
+
+                <a href="mailto:yambulatov-nikita@mail.ru"
+                    class="p-3 rounded-xl border window-card flex items-center space-x-3 hover:border-emerald-400 transition">
+                    <i class="fa-solid fa-envelope text-emerald-500 text-xl"></i>
+                    <div>
+                        <div class="font-bold text-xs">Email</div>
+                        <div class="text-[10px] text-slate-400">yambulatov-nikita@mail.ru</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="window-browser"
+        class="os-window absolute top-12 left-32 w-[850px] h-[550px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-browser')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-browser')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-globe text-sky-300"></i>
+                <span id="title-browser">Браузер</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-browser')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-browser')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-browser')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+
+        <div
+            class="h-11 bg-[#e8eef6] border-b border-slate-300 flex items-center px-2 space-x-1.5 shrink-0 browser-toolbar">
+            <button onclick="browserBack()" id="btn-browser-back" title="Назад"
+                class="w-7 h-7 rounded hover:bg-slate-300 text-slate-700 flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed"
+                disabled>
+                <span class="w-3.5 h-3.5 inline-flex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.699 8.707"
+                        fill="currentColor" class="w-full h-full">
+                        <polygon
+                            points="15.699,3.854 1.914,3.854 5.061,0.707 4.354,0 0,4.354 4.354,8.707 5.061,8 1.914,4.854 15.699,4.854 " />
+                    </svg></span>
+            </button>
+            <button onclick="browserForward()" id="btn-browser-forward" title="Вперёд"
+                class="w-7 h-7 rounded hover:bg-slate-300 text-slate-700 flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed"
+                disabled>
+                <span class="w-3.5 h-3.5 inline-flex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.698 8.706"
+                        fill="currentColor" class="w-full h-full">
+                        <polygon
+                            points="11.354,0 10.646,0.706 13.786,3.853 0,3.853 0,4.853 13.786,4.853 10.646,8 11.354,8.706 15.698,4.353 " />
+                    </svg></span>
+            </button>
+            <button onclick="browserReload()" title="Обновить"
+                class="w-7 h-7 rounded hover:bg-slate-300 text-slate-700 flex items-center justify-center transition">
+                <i class="fa-solid fa-rotate-right text-xs"></i>
+            </button>
+            <button onclick="browserHome()" title="Домашняя"
+                class="w-7 h-7 rounded hover:bg-slate-300 text-slate-700 flex items-center justify-center transition">
+                <span class="w-3.5 h-3.5 inline-flex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="currentColor" class="w-full h-full">
+                        <path
+                            d="M12 3s-6.186 5.34-9.643 8.232A1.04 1.04 0 0 0 2 12a1 1 0 0 0 1 1h2v7a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-4h4v4a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-7h2a1 1 0 0 0 1-1a.98.98 0 0 0-.383-.768C18.184 8.34 12 3 12 3" />
+                    </svg></span>
+            </button>
+
+            <form onsubmit="browserNavigate(event)" class="flex-1 flex items-center">
+                <div
+                    class="flex-1 bg-white border border-slate-300 rounded-full px-3 py-1.5 text-[11px] text-slate-700 font-mono flex items-center space-x-2 shadow-inner browser-url-bar">
+                    <i class="fa-solid fa-lock text-emerald-600 text-[10px] shrink-0" id="browser-lock-icon"></i>
+                    <input type="text" id="browser-url-input" value=""
+                        class="flex-1 bg-transparent border-none outline-none text-slate-700 font-mono text-[11px] min-w-0"
+                        placeholder="Введите URL или поиск..." autocomplete="off" spellcheck="false">
+                </div>
+            </form>
+            <button onclick="browserNavigateFromBtn()" title="Перейти"
+                class="w-7 h-7 rounded hover:bg-slate-300 text-slate-700 flex items-center justify-center transition shrink-0">
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+            <button onclick="browserOpenExternal()" title="Открыть в новой вкладке"
+                class="w-7 h-7 rounded hover:bg-slate-300 text-slate-700 flex items-center justify-center transition shrink-0">
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 bg-white relative w-full h-full overflow-hidden">
+            <iframe id="browser-iframe" src="about:blank" class="w-full h-full border-none bg-slate-50"
+                onload="if (typeof browserIframeLoaded === 'function') browserIframeLoaded()"></iframe>
+            <div id="browser-fallback"
+                class="absolute inset-0 hidden flex-col items-center justify-center bg-slate-100/95 text-slate-700 p-6 text-center z-10">
+                <i class="fa-solid fa-shield-halved text-4xl text-slate-400 mb-3"></i>
+                <div class="font-bold text-sm mb-1" id="browser-fallback-title">Сайт запрещает встраивание</div>
+                <div class="text-xs text-slate-500 mb-4 max-w-sm" id="browser-fallback-sub">Некоторые сайты нельзя
+                    показать во встроенном окне. Откройте страницу во внешней вкладке.</div>
+                <button onclick="browserOpenExternal()"
+                    class="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span id="browser-fallback-btn">Открыть в новой вкладке</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="window-tetris"
+        class="os-window absolute top-10 left-36 w-[360px] h-[640px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-tetris')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-tetris')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-cubes text-fuchsia-300"></i>
+                <span id="title-tetris">Тетрис</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-tetris')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-tetris')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-tetris'); stopTetris();" class="win-btn win-btn-close"
+                    title="Закрыть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+        <div class="flex-1 window-body flex flex-col items-center p-3 gap-2 overflow-hidden">
+            <div class="flex items-center justify-between w-full text-xs px-1">
+                <span>Счёт: <b id="tetris-score">0</b></span>
+                <span>Уровень: <b id="tetris-level">1</b></span>
+                <span>Линии: <b id="tetris-lines">0</b></span>
+            </div>
+            <canvas id="tetris-canvas" width="240" height="480"
+                class="border border-slate-400 rounded bg-slate-900 shadow-inner" tabindex="0"></canvas>
+            <div class="flex gap-2 w-full justify-center">
+                <button onclick="startTetris()"
+                    class="px-3 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700">Старт</button>
+                <button onclick="pauseTetris()"
+                    class="px-3 py-1 text-xs rounded bg-slate-500 text-white hover:bg-slate-600">Пауза</button>
+                <button onclick="startTetris()"
+                    class="px-3 py-1 text-xs rounded bg-emerald-600 text-white hover:bg-emerald-700">Заново</button>
+            </div>
+            <div class="text-[10px] text-slate-500 text-center">← → двигать · ↑ / X поворот · ↓ ускорить · Пробел —
+                сброс</div>
+        </div>
+    </div>
+
+    <div id="window-mines"
+        class="os-window absolute top-12 left-48 w-[340px] h-[420px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-mines')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-mines')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-bomb text-rose-300"></i>
+                <span id="title-mines">Сапёр</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-mines')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-mines')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-mines')" class="win-btn win-btn-close" title="Закрыть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+        <div class="flex-1 window-body flex flex-col items-center p-3 gap-2 overflow-auto">
+            <div class="flex items-center justify-between w-full text-xs px-1 font-mono">
+                <span class="bg-black text-red-500 px-2 py-0.5 rounded">💣 <span id="mines-count">10</span></span>
+                <button onclick="initMinesweeper()" class="text-lg leading-none hover:scale-110 transition"
+                    id="mines-face" title="Новая игра">🙂</button>
+                <span class="bg-black text-red-500 px-2 py-0.5 rounded">⏱ <span id="mines-timer">000</span></span>
+            </div>
+            <div id="mines-grid" class="inline-grid gap-0 border-2 border-slate-500 bg-slate-300 select-none"
+                style="grid-template-columns: repeat(9, 28px);"></div>
+            <div class="text-[10px] text-slate-500 text-center">ЛКМ — открыть · ПКМ — флаг · 9×9, 10 мин</div>
+        </div>
+    </div>
+
+    <div id="window-snake"
+        class="os-window absolute top-14 left-60 w-[440px] h-[560px] flex flex-col overflow-hidden z-20"
+        onmousedown="focusWindow('window-snake')">
+        <div class="xp-window-header h-9 px-3 flex items-center justify-between text-white text-xs font-bold cursor-move select-none"
+            ondblclick="toggleMaximizeWindow('window-snake')">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-worm text-lime-300"></i>
+                <span id="title-snake">Змейка</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="minimizeWindow('window-snake')" class="win-btn win-btn-min" title="Свернуть"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-2.5 h-2.5">
+                        <path d="M19 13H5v-2h14z" />
+                    </svg></button>
+                <button onclick="toggleMaximizeWindow('window-snake')" class="win-btn win-btn-max"
+                    title="Развернуть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,17H5V7H19M19,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H19A2,2 0 0,0 21,17V7C21,5.89 20.1,5 19,5Z" />
+                    </svg></button>
+                <button onclick="closeWindow('window-snake'); stopSnake();" class="win-btn win-btn-close"
+                    title="Закрыть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-2.5 h-2.5">
+                        <path
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg></button>
+            </div>
+        </div>
+        <div class="flex-1 window-body flex flex-col items-center p-3 gap-2 overflow-hidden">
+            <div class="flex items-center justify-between w-full text-xs px-1">
+                <span>Счёт: <b id="snake-score">0</b></span>
+                <span>Рекорд: <b id="snake-best">0</b></span>
+                <span>Скорость: <b id="snake-speed">1</b></span>
+            </div>
+            <canvas id="snake-canvas" width="400" height="400"
+                class="border border-slate-400 rounded bg-slate-900 shadow-inner" tabindex="0"></canvas>
+            <div class="flex gap-2 w-full justify-center">
+                <button onclick="startSnake()"
+                    class="px-3 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700">Старт</button>
+                <button onclick="pauseSnake()"
+                    class="px-3 py-1 text-xs rounded bg-slate-500 text-white hover:bg-slate-600">Пауза</button>
+                <button onclick="startSnake()"
+                    class="px-3 py-1 text-xs rounded bg-emerald-600 text-white hover:bg-emerald-700">Заново</button>
+            </div>
+            <div class="text-[10px] text-slate-500 text-center">← → ↑ ↓ / WASD — движение · Пробел — пауза</div>
+        </div>
+    </div>
+
+    <div id="start-menu" class="fixed bottom-12 left-2 w-[360px] z-[9000] start-menu-panel">
+        <div class="start-menu-header p-4 flex items-center space-x-3">
+            <button onclick="openWindow('window-about'); toggleStartMenu();"
+                class="flex items-center space-x-3 flex-1 min-w-0 text-left hover:opacity-85 transition"
+                title="Открыть «О себе»">
+                <div
+                    class="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center text-white shadow-md shrink-0">
+                    <span class="w-[18px] h-[18px] inline-flex"><svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 48 48" fill="currentColor" class="w-full h-full">
+                            <path stroke="currentColor" stroke-linejoin="round" stroke-width="4"
+                                d="M5.004 42.231a.78.78 0 0 0 .791.769h36.407a.78.78 0 0 0 .792-.769v-.918c.018-.277.055-1.657-.855-3.184c-.574-.963-1.407-1.794-2.476-2.472c-1.293-.82-2.938-1.413-4.928-1.77a29 29 0 0 1-3.002-.584c-2.632-.672-2.862-1.267-2.864-1.273a.8.8 0 0 0-.066-.169c-.022-.11-.075-.528.027-1.647c.258-2.843 1.783-4.523 3.008-5.873c.386-.425.751-.828 1.032-1.222c1.213-1.7 1.325-3.635 1.33-3.755a2 2 0 0 0-.087-.628c-.12-.37-.343-.6-.507-.77a3 3 0 0 1-.113-.12c-.012-.014-.044-.052-.015-.243a19 19 0 0 0 .203-1.857c.056-1.002.099-2.5-.16-3.959a6 6 0 0 0-.172-.825q-.408-1.507-1.32-2.57c-.105-.115-2.653-2.8-10.05-3.35c-1.023-.076-2.034-.035-3.03.016a4.4 4.4 0 0 0-.875.108c-.764.197-.968.681-1.021.952c-.089.45.067.798.17 1.03c.015.033.034.074.001.182c-.171.266-.442.506-.717.733c-.08.067-1.934 1.667-2.036 3.756c-.275 1.589-.255 4.064.07 5.775c.02.095.047.235.002.33c-.35.313-.746.668-.745 1.478c.004.082.117 2.016 1.33 3.717c.28.394.645.796 1.03 1.221l.002.001c1.225 1.35 2.75 3.03 3.008 5.872c.101 1.12.048 1.537.027 1.648a.8.8 0 0 0-.067.169c-.001.006-.23.599-2.85 1.27c-1.512.387-3 .585-3.045.59c-1.934.327-3.569.906-4.86 1.721c-1.065.673-1.9 1.507-2.48 2.477c-.928 1.55-.903 2.962-.89 3.22z" />
+                        </svg></span>
+                </div>
+                <div class="min-w-0">
+                    <h4 class="font-bold text-sm leading-none truncate" id="sm-user-name">Ямбулатов Никита</h4>
+                    <p class="text-[11px] opacity-70 mt-1 truncate" id="sm-user-role">Fullstack Web Developer</p>
+                </div>
+            </button>
+            <img src="assets/logo.png" alt="" class="w-6 h-6 rounded-md ml-auto opacity-90 shrink-0">
+        </div>
+
+        <div class="start-menu-divider"></div>
+
+        <div class="start-menu-list p-2 space-y-0.5 text-xs max-h-[360px] overflow-y-auto">
+            <button onclick="openWindow('window-projects'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-amber-500"><i class="fa-solid fa-folder"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-projects">Мои Работы</span>
+                    <span class="text-[10px] opacity-60" id="sm-projects-sub">Портфолио проектов</span>
+                </span>
+            </button>
+
+            <button onclick="openWindow('window-about'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-emerald-600"><i class="fa-solid fa-file-lines"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-about">О себе</span>
+                    <span class="text-[10px] opacity-60" id="sm-about-sub">Блокнот с описанием</span>
+                </span>
+            </button>
+
+            <button onclick="openWindow('window-terminal'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-slate-800"><i class="fa-solid fa-terminal"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-terminal">Терминал</span>
+                    <span class="text-[10px] opacity-60" id="sm-terminal-sub">Командная строка</span>
+                </span>
+            </button>
+
+            <button onclick="openWindow('window-contact'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-blue-600"><i class="fa-solid fa-envelope"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-contact">Контакты</span>
+                    <span class="text-[10px] opacity-60" id="sm-contact-sub">Обратная связь</span>
+                </span>
+            </button>
+
+            <button onclick="openBrowser('about:home'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-sky-500"><i class="fa-solid fa-globe"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-browser">Браузер</span>
+                    <span class="text-[10px] opacity-60" id="sm-browser-sub">Веб-браузер</span>
+                </span>
+            </button>
+
+            <button onclick="openWindow('window-tetris'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-fuchsia-600"><i class="fa-solid fa-cubes"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-tetris">Тетрис</span>
+                    <span class="text-[10px] opacity-60" id="sm-tetris-sub">Игра</span>
+                </span>
+            </button>
+
+            <button onclick="openWindow('window-mines'); initMinesweeper(); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-rose-600"><i class="fa-solid fa-bomb"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-mines">Сапёр</span>
+                    <span class="text-[10px] opacity-60" id="sm-mines-sub">Игра</span>
+                </span>
+            </button>
+
+            <button onclick="openWindow('window-snake'); toggleStartMenu();" class="sm-item">
+                <span class="sm-item-icon bg-lime-600"><i class="fa-solid fa-worm"></i></span>
+                <span class="sm-item-text">
+                    <span class="font-bold leading-tight block" id="sm-snake">Змейка</span>
+                    <span class="text-[10px] opacity-60" id="sm-snake-sub">Игра</span>
+                </span>
+            </button>
+        </div>
+
+        <div class="start-menu-divider"></div>
+
+        <div class="start-menu-footer px-3 py-2.5 flex items-center justify-between text-xs">
+            <button onclick="openWindow('window-settings'); toggleStartMenu();" title="Панель управления"
+                class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10 transition">
+                <span class="w-6 h-6 inline-flex settings-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24" fill="currentColor" class="w-full h-full">
+                        <path fill-rule="evenodd"
+                            d="M14.279 2.152C13.909 2 13.439 2 12.5 2s-1.408 0-1.779.152a2 2 0 0 0-1.09 1.083c-.094.223-.13.484-.145.863a1.62 1.62 0 0 1-.796 1.353a1.64 1.64 0 0 1-1.579.008c-.338-.178-.583-.276-.825-.308a2.03 2.03 0 0 0-1.49.396c-.318.242-.553.646-1.022 1.453c-.47.807-.704 1.21-.757 1.605c-.07.526.074 1.058.4 1.479c.148.192.357.353.68.555c.477.297.783.803.783 1.361s-.306 1.064-.782 1.36c-.324.203-.533.364-.682.556a2 2 0 0 0-.399 1.479c.053.394.287.798.757 1.605s.704 1.21 1.022 1.453c.424.323.96.465 1.49.396c.242-.032.487-.13.825-.308a1.64 1.64 0 0 1 1.58.008c.486.28.774.795.795 1.353c.015.38.051.64.145.863c.204.49.596.88 1.09 1.083c.37.152.84.152 1.779.152s1.409 0 1.779-.152a2 2 0 0 0 1.09-1.083c.094-.223.13-.483.145-.863c.02-.558.309-1.074.796-1.353a1.64 1.64 0 0 1 1.579-.008c.338.178.583.276.825.308c.53.07 1.066-.073 1.49-.396c.318-.242.553-.646 1.022-1.453c.47-.807.704-1.21.757-1.605a2 2 0 0 0-.4-1.479c-.148-.192-.357-.353-.68-.555c-.477-.297-.783-.803-.783-1.361s.306-1.064.782-1.36c.324-.203.533-.364.682-.556a2 2 0 0 0 .399-1.479c-.053-.394-.287-.798-.757-1.605s-.704-1.21-1.022-1.453a2.03 2.03 0 0 0-1.49-.396c-.242.032-.487.13-.825.308a1.64 1.64 0 0 1-1.58-.008a1.62 1.62 0 0 1-.795-1.353c-.015-.38-.051-.64-.145-.863a2 2 0 0 0-1.09-1.083"
+                            clip-rule="evenodd" opacity=".5" />
+                        <path
+                            d="M15.523 12c0 1.657-1.354 3-3.023 3s-3.023-1.343-3.023-3S10.83 9 12.5 9s3.023 1.343 3.023 3" />
+                    </svg></span>
+            </button>
+            <button onclick="logoutSystem()"
+                class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-white font-medium transition shadow-sm">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span id="sm-logout">Выйти из системы</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="volume-popup"
+        class="fixed bottom-12 right-24 w-48 p-3 rounded-lg bg-slate-900/95 text-white border border-slate-700 shadow-2xl backdrop-blur-md hidden z-[9000] space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold border-b border-slate-700 pb-1.5">
+            <span id="vol-popup-title">Громкость</span>
+            <span id="vol-percentage-txt" class="font-mono text-blue-400">80%</span>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+            <button onclick="toggleMute()" id="vol-mute-btn"
+                class="p-1.5 rounded hover:bg-slate-800 text-slate-300 w-7 h-7 flex items-center justify-center">
+                <span id="vol-mute-btn-icon" class="w-4 h-4 inline-flex"><svg xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24" fill="currentColor" class="w-full h-full">
+                        <path
+                            d="M18.28,8.37a1,1,0,1,0-1.56,1.26,4,4,0,0,1,0,4.74A1,1,0,0,0,17.5,16a1,1,0,0,0,.78-.37A6,6,0,0,0,18.28,8.37Z" />
+                        <path
+                            d="M19.64,5.23a1,1,0,1,0-1.28,1.54A6.8,6.8,0,0,1,21,12a6.8,6.8,0,0,1-2.64,5.23,1,1,0,0,0-.13,1.41A1,1,0,0,0,19,19a1,1,0,0,0,.64-.23A8.75,8.75,0,0,0,23,12,8.75,8.75,0,0,0,19.64,5.23Z" />
+                        <path
+                            d="M14.47,3.12a1,1,0,0,0-1,0L7,7.57H2a1,1,0,0,0-1,1v6.86a1,1,0,0,0,1,1H7l6.41,4.4A1.06,1.06,0,0,0,14,21a1,1,0,0,0,1-1V4A1,1,0,0,0,14.47,3.12Z" />
+                    </svg></span>
+            </button>
+            <input type="range" id="volume-slider" min="0" max="100" value="80" oninput="setSystemVolume(this.value)"
+                style="accent-color: var(--accent);"
+                class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+        </div>
+    </div>
+
+    <div
+        class="fixed bottom-0 left-0 right-0 h-10 z-[8000] xp-taskbar flex items-center justify-between px-2 text-white">
+        <div class="flex items-center space-x-2 flex-1 min-w-0">
+            <button onclick="toggleStartMenu()"
+                class="xp-start-btn px-3 py-1.5 text-xs font-bold flex items-center space-x-2 transition active:scale-95">
+                <img src="assets/logo.png" alt="" class="w-4 h-4">
+                <span id="taskbar-start">Пуск</span>
+            </button>
+
+            <div id="taskbar-tabs" class="flex items-center space-x-1 overflow-x-auto overflow-y-visible"></div>
+        </div>
+
+        <div class="system-tray px-2.5 py-1 rounded-lg text-xs font-mono text-slate-100 flex items-center space-x-3">
+            <div onclick="toggleLanguage()" id="lang-switcher"
+                class="text-[11px] font-bold text-amber-300 hover:text-white cursor-pointer select-none px-1 py-0.5 rounded hover:bg-white/10 transition"
+                title="Переключить язык (RU / EN)">
+                RU
+            </div>
+
+            <div class="flex items-center text-emerald-400 w-3.5 h-3.5" title="Подключено к Интернету (100 Мбит/с)">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-full h-full">
+                    <title>internet</title>
+                    <path
+                        d="M10,2C8.89,2 8,2.89 8,4V7C8,8.11 8.89,9 10,9H11V11H2V13H6V15H5C3.89,15 3,15.89 3,17V20C3,21.11 3.89,22 5,22H9C10.11,22 11,21.11 11,20V17C11,15.89 10.11,15 9,15H8V13H16V15H15C13.89,15 13,15.89 13,17V20C13,21.11 13.89,22 15,22H19C20.11,22 21,21.11 21,20V17C21,15.89 20.11,15 19,15H18V13H22V11H13V9H14C15.11,9 16,8.11 16,7V4C16,2.89 15.11,2 14,2H10M10,4H14V7H10V4M5,17H9V20H5V17M15,17H19V20H15V17Z" />
+                </svg>
+            </div>
+
+            <div onclick="toggleVolumePopup()" id="tray-volume-btn"
+                class="flex items-center text-slate-200 hover:text-white cursor-pointer px-1 py-0.5 rounded hover:bg-white/10 transition">
+                <span id="tray-vol-icon" class="w-3.5 h-3.5 inline-flex" title="Настройка громкости"><svg
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-full h-full">
+                        <path
+                            d="M18.28,8.37a1,1,0,1,0-1.56,1.26,4,4,0,0,1,0,4.74A1,1,0,0,0,17.5,16a1,1,0,0,0,.78-.37A6,6,0,0,0,18.28,8.37Z" />
+                        <path
+                            d="M19.64,5.23a1,1,0,1,0-1.28,1.54A6.8,6.8,0,0,1,21,12a6.8,6.8,0,0,1-2.64,5.23,1,1,0,0,0-.13,1.41A1,1,0,0,0,19,19a1,1,0,0,0,.64-.23A8.75,8.75,0,0,0,23,12,8.75,8.75,0,0,0,19.64,5.23Z" />
+                        <path
+                            d="M14.47,3.12a1,1,0,0,0-1,0L7,7.57H2a1,1,0,0,0-1,1v6.86a1,1,0,0,0,1,1H7l6.41,4.4A1.06,1.06,0,0,0,14,21a1,1,0,0,0,1-1V4A1,1,0,0,0,14.47,3.12Z" />
+                    </svg></span>
+            </div>
+
+            <div onclick="openWindow('window-settings')"
+                class="flex items-center text-blue-300 hover:text-white cursor-pointer" title="Быстрые настройки темы">
+                <i class="fa-solid fa-sliders text-xs"></i>
+            </div>
+
+            <div class="pl-1 border-l border-white/20 flex items-center space-x-1.5 text-xs">
+                <i class="fa-regular fa-clock text-blue-300 text-[11px]"></i>
+                <div class="flex flex-col leading-none">
+                    <span id="taskbar-clock" class="font-semibold">00:00</span>
+                    <span id="taskbar-date" class="text-[9px] opacity-70 font-normal">01/01/2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/sound-engine.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/desktop.js"></script>
+    <script src="js/projects.js"></script>
+    <script src="js/browser-app.js"></script>
+    <script src="js/system.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/window-manager.js"></script>
+    <script src="js/apps/tetris.js"></script>
+    <script src="js/apps/minesweeper.js"></script>
+    <script src="js/apps/snake.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

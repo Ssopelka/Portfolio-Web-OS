@@ -1,0 +1,36 @@
+/*
+ * reset.css
+ * Базовый сброс стилей и системные шрифты Web OS.
+ */
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable] {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+body {
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+}
+
+.code-font {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.xp-window-header,
+.xp-window-header span {
+    font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif !important;
+    letter-spacing: 0.015em;
+}

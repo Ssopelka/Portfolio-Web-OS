@@ -1,0 +1,183 @@
+/*
+* themes.css
+* CSS-переменные тем оформления (light / dark / minimal-dark),
+* фон рабочего стола и переопределения контраста текста под тему.
+*/
+
+:root {
+    --brand-teal: #00878E;
+    --brand-mint: #3AD3A0;
+    --brand-orange: #FF772D;
+
+    --bg-wallpaper: url('../assets/wallpapers/summer_tree.jpg');
+}
+
+html[data-theme="xp"] {
+    --taskbar-bg: rgba(15, 25, 30, 0.55);
+    --taskbar-border: rgba(255, 255, 255, 0.08);
+    --start-btn-bg: linear-gradient(150deg, #0f766e 0%, #14b8a6 60%, #5eead4 100%);
+    --start-btn-text: #ffffff;
+    --win-header-bg: rgba(8, 30, 34, 0.82);
+    --win-header-text: #f1f9f8;
+    --win-border-color: rgba(255, 255, 255, 0.08);
+    --win-body-bg: #f7fafb;
+    --start-menu-bg: rgba(255, 255, 255, 0.75);
+    --start-menu-border: rgba(255, 255, 255, 0.4);
+    --start-menu-divider: rgba(15, 23, 42, 0.08);
+    --text-main: #10242a;
+    --text-muted: #5b7278;
+    --card-bg: #ffffff;
+    --card-border: #e3edee;
+    --browser-toolbar-bg: #eef5f5;
+    --browser-url-bg: #ffffff;
+    --browser-url-text: #10242a;
+    --btn-secondary-bg: #e7f1f1;
+    --btn-secondary-text: #10242a;
+    --cursor-default-accent: #0e7490;
+    --accent: #0e7490;
+    --accent-2: #14b8a6;
+    --accent-warm: #f97316;
+    --tray-bg: rgba(0, 0, 0, 0.22);
+    --tray-border: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] {
+    --taskbar-bg: rgba(10, 16, 28, 0.6);
+    --taskbar-border: rgba(255, 255, 255, 0.06);
+    --start-btn-bg: linear-gradient(150deg, #134e4a 0%, #0f766e 50%, #14b8a6 100%);
+    --start-btn-text: #ffffff;
+    --win-header-bg: rgba(15, 23, 39, 0.85);
+    --win-header-text: #eef2f7;
+    --win-border-color: rgba(255, 255, 255, 0.06);
+    --win-body-bg: #101826;
+    --start-menu-bg: rgba(18, 26, 40, 0.8);
+    --start-menu-border: rgba(255, 255, 255, 0.08);
+    --start-menu-divider: rgba(255, 255, 255, 0.08);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --card-bg: #17212f;
+    --card-border: #263449;
+    --browser-toolbar-bg: #17212f;
+    --browser-url-bg: #0e1621;
+    --browser-url-text: #e2e8f0;
+    --btn-secondary-bg: #253449;
+    --btn-secondary-text: #f1f5f9;
+    --cursor-default-accent: #2dd4bf;
+    --accent: #2dd4bf;
+    --accent-2: #0f766e;
+    --accent-warm: #fb923c;
+    --tray-bg: rgba(0, 0, 0, 0.28);
+    --tray-border: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="minimal"] {
+    --taskbar-bg: rgba(6, 8, 10, 0.65);
+    --taskbar-border: rgba(255, 255, 255, 0.05);
+    --start-btn-bg: linear-gradient(150deg, #18181b 0%, #27272a 50%, #3f3f46 100%);
+    --start-btn-text: #e7fefb;
+    --win-header-bg: rgba(12, 14, 16, 0.88);
+    --win-header-text: #f4f4f5;
+    --win-border-color: rgba(255, 255, 255, 0.05);
+    --win-body-bg: #0a0a0b;
+    --start-menu-bg: rgba(10, 11, 13, 0.85);
+    --start-menu-border: rgba(255, 255, 255, 0.06);
+    --start-menu-divider: rgba(255, 255, 255, 0.06);
+    --text-main: #fafafa;
+    --text-muted: #9a9aa0;
+    --card-bg: #131315;
+    --card-border: #232326;
+    --browser-toolbar-bg: #131315;
+    --browser-url-bg: #09090a;
+    --browser-url-text: #e4e4e7;
+    --btn-secondary-bg: #1f1f22;
+    --btn-secondary-text: #fafafa;
+    --cursor-default-accent: #34d399;
+    --accent: #34d399;
+    --accent-2: #059669;
+    --accent-warm: #f97316;
+    --tray-bg: rgba(0, 0, 0, 0.35);
+    --tray-border: rgba(255, 255, 255, 0.06);
+}
+
+.bg-wallpaper {
+    background-image: var(--bg-wallpaper);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.window-body {
+    color: var(--text-main);
+}
+
+.window-body .text-slate-500,
+.window-body .text-slate-600,
+.window-body .text-slate-700,
+.window-body .text-slate-400 {
+    color: var(--text-muted) !important;
+}
+
+.window-card {
+    color: var(--text-main);
+}
+
+.window-card .text-slate-400,
+.window-card .text-slate-500 {
+    color: var(--text-muted) !important;
+}
+
+.start-menu-panel {
+    color: var(--text-main);
+}
+
+.start-menu-panel .text-slate-400,
+.start-menu-panel .text-slate-500,
+.start-menu-panel .text-slate-800 {
+    color: var(--text-muted) !important;
+}
+
+.start-menu-panel .font-bold {
+    color: var(--text-main);
+}
+
+#window-browser .browser-toolbar {
+    background: var(--browser-toolbar-bg) !important;
+    border-color: var(--card-border) !important;
+}
+
+#window-browser .browser-toolbar button {
+    color: var(--text-main) !important;
+}
+
+#window-browser .browser-toolbar button:hover {
+    background: var(--btn-secondary-bg) !important;
+}
+
+#window-browser .browser-url-bar {
+    background: var(--browser-url-bg) !important;
+    border-color: var(--card-border) !important;
+    color: var(--browser-url-text) !important;
+}
+
+#window-browser .browser-url-bar input {
+    color: var(--browser-url-text) !important;
+}
+
+#btn-toggle-cursor {
+    background: var(--btn-secondary-bg) !important;
+    color: var(--btn-secondary-text) !important;
+}
+
+#btn-toggle-cursor:hover {
+    filter: brightness(1.15);
+}
+
+.window-body .bg-white\/70 {
+    background: var(--card-bg) !important;
+    border-color: var(--card-border) !important;
+    opacity: 0.9;
+}
+
+.window-body .bg-white\/70 span {
+    color: var(--text-main) !important;
+}
